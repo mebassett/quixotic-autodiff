@@ -14,7 +14,19 @@ __global__ void doBatchedSaxpy(int colSize, int batchSize, float* seed,
   }
 }
 
-// TODO move to cuda file shared between both silly and daft things.
+__global__ void doTanh(int Arows, int Acols, float* grad, float* A,
+                       float* result, int batchSize) {
+  int row = blockIdx.y * blockDim.y + threadIdx.y;
+  int col = blockIdx.x * blockDim.x + threadIdx.x;
+  int resultIdx = blockIdx.z * blockDim.z + threadIdx.z;
+
+  if ((row < Arows) && (col < Acols) && resultIdx < batchSize) {
+    int i = row * Acols + col + resultIdx * Acols * Arows;
+    result[i] = tanh(A[i]);
+    grad[i] = 1 - result[i] * result[i];
+  }
+}
+
 __global__ void doLeakyReLU(int Arows, int Acols, float* grad, float* A,
                             float* result, int batchSize) {
   int row = blockIdx.y * blockDim.y + threadIdx.y;

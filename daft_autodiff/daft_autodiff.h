@@ -24,7 +24,10 @@ enum class OperationType {
   InnerProduct,
   Convolution,
   MaxPool,
-  Concat
+  Concat,
+  Tanh,
+  Softmax
+
 };
 
 ostream& operator<<(ostream& o, const OperationType t);
@@ -106,6 +109,7 @@ struct Operation {
                                  uint target2Cols);
   static Operation applyLeakyReLU(string name, string target, uint rows,
                                   uint cols);
+  static Operation tanh(string name, string target, uint rows, uint cols);
   static Operation innerProduct(string name, string target1, string target2,
                                 uint rows);
   static Operation add(string name, string target1, string target2, uint rows,

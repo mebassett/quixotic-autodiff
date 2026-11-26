@@ -10,6 +10,7 @@
 #include "daft_matrix_product.h"
 #include "daft_maxpool.h"
 #include "daft_scalar.h"
+#include "daft_tanh.h"
 #include <cassert>
 #include <cublas_v2.h>
 #include <cuda_runtime.h>
@@ -55,6 +56,8 @@ ostream& operator<<(ostream& o, const OperationType t) {
     case OperationType::Concat:
       o << "Concat";
       break;
+    case OperationType::Tanh:
+      o << "tanh";
   }
   return o;
 }
@@ -366,6 +369,9 @@ void Function::computeGrad(string name, float* seed) {
     case OperationType::Concat: {
       Concat_computeGrad(this, seed, op);
     } break;
+    case OperationType::Tanh: {
+      Tanh_computeGrad(this, seed, op);
+    } break;
   }
 }
 
@@ -411,6 +417,10 @@ void Function::compute() {
       }
       case OperationType::MaxPool: {
         MaxPool_compute(this, op);
+        break;
+      }
+      case OperationType::Tanh: {
+        Tanh_compute(this, op);
         break;
       }
     }

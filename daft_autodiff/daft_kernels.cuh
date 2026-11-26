@@ -5,6 +5,8 @@
 namespace DA {
 __global__ void doBatchedSaxpy(int colSize, int batchSize, float* seed,
                                float* grad);
+__global__ void doTanh(int Arows, int Acols, float* grad, float* A,
+                       float* result, int batchSize);
 __global__ void doLeakyReLU(int Arows, int Acols, float* grad, float* A,
                             float* result, int batchSize);
 void setConcatSizes(int* targetSizes, int size);
