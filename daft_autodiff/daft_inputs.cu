@@ -13,7 +13,8 @@ Operation Operation::column(string name, uint rows) {
           .gradSize = rows,
           .rows = rows,
           .cols = 1,
-          .name{name}};
+          .name{name},
+          .config{(NoConfig){}}};
 }
 
 Operation Operation::inputMatrix(string name, uint rows, uint cols) {
@@ -23,7 +24,8 @@ Operation Operation::inputMatrix(string name, uint rows, uint cols) {
           .gradSize = rows * cols,
           .rows = rows,
           .cols = cols,
-          .name{name}};
+          .name{name},
+          .config{(NoConfig){}}};
 }
 
 Operation Operation::weightsMatrix(string name, uint rows, uint cols) {
@@ -33,7 +35,8 @@ Operation Operation::weightsMatrix(string name, uint rows, uint cols) {
           .gradSize = rows * cols,
           .rows = rows,
           .cols = cols,
-          .name{name}};
+          .name{name},
+          .config{(NoConfig){}}};
 }
 
 void Input_computeGrad(Function* f, float* seed, Operation& op) {
@@ -48,7 +51,7 @@ void Weights_computeGrad(Function* f, float* seed, Operation& op) {
   float* grad = f->getGrad(op.name);
   // we don't batch weights, because that's silly.  so we are summing all these
   // up
-  for (int i = 0; i < f->batchSize; i++)
+  for (uint i = 0; i < f->batchSize; i++)
     cublasErrCk(cublasSaxpy(*f->cublasH, op.gradSize, &alpha,
                             seed + i * op.gradSize, 1, grad, 1));
 }

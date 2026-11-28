@@ -83,7 +83,7 @@ void Concat_compute(Function* f, Operation& op) {
   float** d_targets = f->pointerLocs[op.name];
   int targetSizes[32];
   int d_size = opConfig.targets.size();
-  for (int i = 0; i < opConfig.targets.size(); i++) {
+  for (uint i = 0; i < opConfig.targets.size(); i++) {
     Operation* targetOp;
     try {
       targetOp = f->opsMap.at(opConfig.targets[i]);

@@ -7,9 +7,9 @@
 #include <vector>
 using namespace std;
 
-valarray<float> MNIST::to_model_output(int in) {
+valarray<float> MNIST::to_model_output(unsigned int in) {
   valarray<float> ret(OUTPUT_SIZE);
-  for (int i = 0; i < OUTPUT_SIZE; i++)
+  for (unsigned int i = 0; i < OUTPUT_SIZE; i++)
     if (i == in)
       ret[i] = 1;
     else
@@ -17,7 +17,8 @@ valarray<float> MNIST::to_model_output(int in) {
   return ret;
 }
 
-MNIST::Training_Data MNIST::load_data_from_file(string filename, int cutoff) {
+MNIST::Training_Data MNIST::load_data_from_file(string filename,
+                                                unsigned int cutoff) {
   ifstream ifs{filename};
 
   if (!ifs) {
@@ -33,7 +34,7 @@ MNIST::Training_Data MNIST::load_data_from_file(string filename, int cutoff) {
 
     row_buffer.str(row_buffer_str);
 
-    int i = 0;
+    unsigned int i = 0;
     float max = 0;
 
     for (float f; row_buffer >> f;) {
@@ -60,7 +61,7 @@ MNIST::Training_Data MNIST::load_data_from_file(string filename, int cutoff) {
 }
 
 MNIST::Training_Data MNIST::load_data_from_file_no_bias(string filename,
-                                                        int cutoff) {
+                                                        unsigned int cutoff) {
   ifstream ifs{filename};
 
   if (!ifs) {
@@ -76,7 +77,7 @@ MNIST::Training_Data MNIST::load_data_from_file_no_bias(string filename,
 
     row_buffer.str(row_buffer_str);
 
-    int i = 0;
+    unsigned int i = 0;
     float max = 0;
 
     for (float f; row_buffer >> f;) {

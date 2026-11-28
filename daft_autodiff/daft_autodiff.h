@@ -32,6 +32,8 @@ enum class OperationType {
 
 ostream& operator<<(ostream& o, const OperationType t);
 
+struct NoConfig {};
+
 struct BasicConfig {
   string target;
 };
@@ -88,8 +90,8 @@ struct MaxPoolConfig {
 };
 
 using OpConfig =
-    variant<BasicConfig, BinaryOpConfig, BinaryMatrixConfig, ScalarConfig,
-            ConvolutionConfig, MaxPoolConfig, ConcatConfig>;
+    variant<NoConfig, BasicConfig, BinaryOpConfig, BinaryMatrixConfig,
+            ScalarConfig, ConvolutionConfig, MaxPoolConfig, ConcatConfig>;
 
 struct Operation {
   const OperationType opType;

@@ -40,15 +40,15 @@ Operation Operation::convolution(string name, string multiplicand,
                                  uint colPadding, uint colSkip,
                                  uint multiplicandRows, uint multiplicandCols,
                                  uint kernelRows, uint kernelCols) {
-  int rows = (multiplicandRows + 2 * rowPadding - kernelRows) / rowSkip + 1;
-  int cols = (multiplicandCols + 2 * colPadding - kernelCols) / colSkip + 1;
+  uint rows = (multiplicandRows + 2 * rowPadding - kernelRows) / rowSkip + 1;
+  uint cols = (multiplicandCols + 2 * colPadding - kernelCols) / colSkip + 1;
 
-  int unrKrnlCols =
+  uint unrKrnlCols =
       (multiplicandRows + rowPadding * 2) * (multiplicandCols + colPadding * 2);
-  int unrKrnlRows = rows * cols;
+  uint unrKrnlRows = rows * cols;
 
   // working size ihe padding input plus the unrolled kernel.
-  int paddedInputSize =
+  uint paddedInputSize =
       (multiplicandRows + 2 * rowPadding) * (multiplicandCols + 2 * colPadding);
 
   // grad size will be
@@ -59,9 +59,9 @@ Operation Operation::convolution(string name, string multiplicand,
   //  + size of unrolled kernel matrix
   //  + size of a column of the unrolled kernel matrix
   // of the multiplicand plus
-  int gradSize = (kernelRows * kernelCols) +
-                 (multiplicandRows * multiplicandCols) +
-                 (unrKrnlRows * unrKrnlCols) + unrKrnlCols;
+  uint gradSize = (kernelRows * kernelCols) +
+                  (multiplicandRows * multiplicandCols) +
+                  (unrKrnlRows * unrKrnlCols) + unrKrnlCols;
 
   return {.opType = OperationType::Convolution,
           .workingSize = paddedInputSize + (unrKrnlRows * unrKrnlCols),

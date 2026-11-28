@@ -21,8 +21,8 @@ struct Training_Datum {
 };
 typedef vector<Training_Datum> Training_Data;
 
-valarray<float> to_model_output(int in);
-Training_Data load_data_from_file(string filename, int cutoff);
-Training_Data load_data_from_file_no_bias(string filename, int cutoff);
+valarray<float> to_model_output(unsigned int in);
+Training_Data load_data_from_file(string filename, unsigned int cutoff);
+Training_Data load_data_from_file_no_bias(string filename, unsigned int cutoff);
 } // namespace MNIST
 #endif /* MNISTDATA_H */

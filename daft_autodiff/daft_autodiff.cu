@@ -22,12 +22,15 @@ using namespace std;
 
 namespace DA {
 
-void noOpBatchCompute(Function* f, int idx, int length) {}
+void noOpBatchCompute(Function*, int, int) {}
 
 ostream& operator<<(ostream& o, const OperationType t) {
   switch (t) {
     case OperationType::InputColumn:
       o << "InputColumn";
+      break;
+    case OperationType::WeightsMatrix:
+      o << "WeightsMatrix";
       break;
     case OperationType::InputMatrix:
       o << "InputMatrix";
@@ -58,6 +61,10 @@ ostream& operator<<(ostream& o, const OperationType t) {
       break;
     case OperationType::Tanh:
       o << "tanh";
+      break;
+    case OperationType::Softmax:
+      o << "Softmax";
+      break;
   }
   return o;
 }
@@ -215,7 +222,7 @@ void Function::setValue(string name, const vector<vector<float>>& values) {
   // memory block to copy to cuda device. hmmmm...maybe vector<vector> isn't the
   // right type...
   vector<float> total;
-  for (const auto v : values) {
+  for (auto& v : values) {
     total.insert(total.end(), v.begin(), v.end());
   }
   cudaMemcpy(getResult(name), &(total[0]), sizeof(float) * total.size(),
@@ -262,7 +269,7 @@ void Function::getValue(string name, vector<vector<float>>* results) {
              sizeof(float) * batchSize * op->rows * op->cols,
              cudaMemcpyDeviceToHost);
 
-  for (int i = 0; i < batchSize; i++) {
+  for (uint i = 0; i < batchSize; i++) {
     results->push_back(vector(resultsTemp + i * op->resultSize,
                               resultsTemp + ((i + 1) * op->resultSize)));
   }
@@ -372,6 +379,8 @@ void Function::computeGrad(string name, float* seed) {
     case OperationType::Tanh: {
       Tanh_computeGrad(this, seed, op);
     } break;
+    case OperationType::Softmax: {
+    } break;
   }
 }
 
@@ -423,6 +432,10 @@ void Function::compute() {
         Tanh_compute(this, op);
         break;
       }
+      case OperationType::Softmax: {
+        Tanh_compute(this, op);
+        break;
+      }
     }
   }
 }
@@ -439,7 +452,7 @@ void Function::batchCompute(const map<string, vector<vector<float>>*>& results,
   int totalTargetSize = 0;
   int batchComputeSize = 0;
   int totalSize = 0;
-  for (const auto target : targets) {
+  for (auto& target : targets) {
     Operation* targetOp;
     try {
       targetOp = opsMap.at(target);
@@ -465,7 +478,7 @@ void Function::batchCompute(const map<string, vector<vector<float>>*>& results,
     return;
   }
 
-  for (const auto target : targets) {
+  for (auto& target : targets) {
     totalTargetSize += targetOps[target]->resultSize * batchComputeSize;
   }
   totalSize += totalTargetSize;
@@ -474,7 +487,7 @@ void Function::batchCompute(const map<string, vector<vector<float>>*>& results,
 
   for (auto const& [varName, data] : inputs) {
     inputLocs[varName] = d_inputs + totalSize;
-    for (int i = 0; i < data.size(); i++) {
+    for (uint i = 0; i < data.size(); i++) {
       cudaErrCk(cudaMemcpy(inputLocs[varName] + i * data[i].size(),
                            &(data[i][0]), sizeof(float) * data[i].size(),
                            cudaMemcpyHostToDevice));
@@ -482,13 +495,13 @@ void Function::batchCompute(const map<string, vector<vector<float>>*>& results,
     inputSizes[varName] = data[0].size();
     totalSize += data.size() * data[0].size();
   }
-  for (const auto target : targets) {
+  for (auto& target : targets) {
     inputLocs[target] = d_inputs + totalSize;
     totalSize += targetOps[target]->resultSize * batchComputeSize;
   }
 
   for (int i = 0; i < batchComputeSize; i = i + batchSize) {
-    for (const auto target : targets) {
+    for (auto& target : targets) {
       MemoryLocation m = memLocs[target];
       memLocs[target] = {m.working, m.grad,
                          inputLocs[target] + i * targetOps[target]->resultSize};
@@ -504,7 +517,7 @@ void Function::batchCompute(const map<string, vector<vector<float>>*>& results,
     compute();
     (*batchFunction)(this, i, batchComputeSize);
   }
-  for (const auto target : targets) {
+  for (auto& target : targets) {
     vector<vector<float>>* rows = results.at(target);
     float* temp = new float[batchComputeSize * targetOps[target]->resultSize];
     cudaErrCk(cudaMemcpy(temp, inputLocs[target],

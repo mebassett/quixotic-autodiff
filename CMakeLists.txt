@@ -22,6 +22,16 @@ set(CMAKE_CUDA_FLAGS_DEBUG "-g -G -O0 -DDEBUG")
 set(CMAKE_CUDA_FLAGS_RELEASE "-O3 -DNDEBUG --use_fast_math")
 set(CMAKE_CUDA_FLAGS_RELWITHDEBINFO "-O2 -g -lineinfo -DNDEBUG --use_fast_math")
 
+# All warnings are errors. -Wall includes -Wswitch, so missing enum cases in
+# a default-less switch are a hard error. Keep switches default-less so newly
+# added enumerators must be handled.
+add_compile_options(
+    $<$<COMPILE_LANGUAGE:CXX>:-Wall>
+    $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
+    $<$<COMPILE_LANGUAGE:CXX>:-Werror>
+    $<$<COMPILE_LANG_AND_ID:CUDA,NVIDIA>:-Xcompiler=-Wall,-Wextra,-Werror>
+)
+
 find_package(CUDAToolkit REQUIRED)
 
 add_subdirectory(silly_autodiff)
