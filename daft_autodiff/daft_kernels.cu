@@ -14,6 +14,44 @@ __global__ void doBatchedSaxpy(int colSize, int batchSize, float* seed,
   }
 }
 
+__global__ void doSoftmaxGrad(int cols, float* seed, float* y,
+                              float* innerproduct, float* result,
+                              int batchSize) {
+
+  int col = blockIdx.x * blockDim.x + threadIdx.x;
+  int resultIdx = blockIdx.z * blockDim.z + threadIdx.z;
+
+  if ((col < cols) && resultIdx < batchSize) {
+    int i = col + resultIdx * cols;
+    result[i] = y[i] * (seed[i] - innerproduct[resultIdx]);
+  }
+}
+
+__global__ void doSoftmax(int cols, float* input, float* result,
+                          int batchSize) {
+  int resultIdx = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (resultIdx > batchSize)
+    return;
+
+  float max = -999.9f;
+  float denom = 0.0f;
+
+  for (int col = 0; col < cols; col++) {
+    int idx = resultIdx * cols + col;
+    if (input[idx] > max) {
+      denom *= expf(max - input[idx]);
+      max = input[idx];
+    }
+    denom += expf(input[idx] - max);
+  }
+
+  for (int col = 0; col < cols; col++) {
+    int idx = resultIdx * cols + col;
+    result[idx] = expf(input[idx] - max) / denom;
+  }
+}
+
 __global__ void doTanh(int Arows, int Acols, float* grad, float* A,
                        float* result, int batchSize) {
   int row = blockIdx.y * blockDim.y + threadIdx.y;

@@ -75,6 +75,7 @@ add_executable(
     tests/daft_add.test.cu
     tests/daft_leaky_relu.test.cu
     tests/daft_tanh.test.cu
+    tests/daft_softmax.test.cu
     tests/daft_convolution.test.cu
     tests/daft_max_pool.test.cu
     tests/daft_concat.test.cu

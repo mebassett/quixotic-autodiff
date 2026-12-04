@@ -112,6 +112,7 @@ struct Operation {
   static Operation applyLeakyReLU(string name, string target, uint rows,
                                   uint cols);
   static Operation tanh(string name, string target, uint rows, uint cols);
+  static Operation softmax(string name, string target, uint cols);
   static Operation innerProduct(string name, string target1, string target2,
                                 uint rows);
   static Operation add(string name, string target1, string target2, uint rows,

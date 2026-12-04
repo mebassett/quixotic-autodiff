@@ -10,6 +10,7 @@
 #include "daft_matrix_product.h"
 #include "daft_maxpool.h"
 #include "daft_scalar.h"
+#include "daft_softmax.h"
 #include "daft_tanh.h"
 #include <cassert>
 #include <cublas_v2.h>
@@ -380,6 +381,7 @@ void Function::computeGrad(string name, float* seed) {
       Tanh_computeGrad(this, seed, op);
     } break;
     case OperationType::Softmax: {
+      Softmax_computeGrad(this, seed, op);
     } break;
   }
 }
@@ -433,7 +435,7 @@ void Function::compute() {
         break;
       }
       case OperationType::Softmax: {
-        Tanh_compute(this, op);
+        Softmax_compute(this, op);
         break;
       }
     }
