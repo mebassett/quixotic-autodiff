@@ -55,6 +55,11 @@ target_include_directories(lenet PUBLIC ${PROJECT_SOURCE_DIR}/mnist)
 target_link_libraries(lenet PUBLIC cublas silly_autodiff mnistdata)
 target_link_libraries(daft-lenet PUBLIC cublas daft_autodiff mnistdata)
 
+add_executable(elman examples/elman/elman.cu)
+target_include_directories(elman PUBLIC ${PROJECT_SOURCE_DIR}/daft_autodiff)
+target_link_libraries(elman PUBLIC cublas daft_autodiff)
+
+
 #include(FetchContent)
 #FetchContent_Declare(
 #    googletest
